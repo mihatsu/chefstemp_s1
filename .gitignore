@@ -1,0 +1,21 @@
+# Never commit captures, credentials or local config
+*.pcap
+*.pcapng
+*.cap
+.env
+.env.*
+*.secret
+secrets.*
+credentials.*
+notes/
+captures/
+
+# Python / tooling
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.DS_Store
+

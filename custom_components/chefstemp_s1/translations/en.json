@@ -1,0 +1,146 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "mode": {
+        "title": "ChefsTemp ProTemp S1",
+        "description": "How should Home Assistant reach your S1?\\n\\n**Local (Bluetooth)** and **Hybrid** keep Home Assistant connected to the S1 over Bluetooth, so the ChefsTemp phone app cannot connect at the same time. A switch in Home Assistant releases the connection when you want to use the app. **Cloud (Wi-Fi)** does not have this limit, but it cannot control the fan.",
+        "data": {
+          "mode": "Mode",
+          "unit": "Temperature unit"
+        }
+      },
+      "address": {
+        "title": "S1 on your network",
+        "description": "Enter the IP address of the S1 base station while it is switched on. If its MAC address cannot be found automatically, enter it too.",
+        "data": {
+          "host": "IP address",
+          "mac": "MAC address (optional)"
+        },
+        "data_description": {
+          "host": "A local address such as 192.168.1.50.",
+          "mac": "12 hexadecimal digits, for example from your router's device list."
+        }
+      },
+      "credentials": {
+        "title": "ChefsTemp account",
+        "description": "Sign in with the account you use in the ChefsTemp app. Your login is stored only in this Home Assistant and is sent only to the ChefsTemp server. The S1 at {host} is only contacted on your own network.",
+        "data": {
+          "username": "Account name",
+          "password": "Password"
+        }
+      },
+      "bluetooth_device": {
+        "title": "S1 over Bluetooth",
+        "description": "Choose your S1 (switched on, with Bluetooth in range of Home Assistant).",
+        "data": {
+          "ble_address": "Device"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in again",
+        "description": "The ChefsTemp server refused the saved login. Enter your account again.",
+        "data": {
+          "username": "Account name",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Enter a local IP address.",
+      "invalid_mac": "Enter 12 hexadecimal digits.",
+      "mac_not_found": "The S1 did not answer. Switch it on and try again, or enter its MAC address.",
+      "invalid_auth": "The ChefsTemp server refused this account name or password.",
+      "cannot_connect": "Could not reach the ChefsTemp server.",
+      "unknown": "Unexpected error. See the Home Assistant log."
+    },
+    "abort": {
+      "already_configured": "This S1 is already set up.",
+      "not_supported": "This device is not supported.",
+      "reauth_successful": "Signed in again.",
+      "no_bluetooth_device": "No S1 was found over Bluetooth. Switch it on, move it within range of Home Assistant's Bluetooth adapter or proxy, and try again."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "grill": {
+        "name": "Ambient temperature"
+      },
+      "sensor_1": {
+        "name": "Sensor 1 temperature"
+      },
+      "sensor_2": {
+        "name": "Sensor 2 temperature (experimental)"
+      },
+      "sensor_3": {
+        "name": "Sensor 3 temperature (experimental)"
+      },
+      "sensor_4": {
+        "name": "Sensor 4 temperature (experimental)"
+      }
+    },
+    "binary_sensor": {
+      "online": {
+        "name": "Online"
+      }
+    },
+    "switch": {
+      "fan": {
+        "name": "Fan"
+      },
+      "bluetooth_connection": {
+        "name": "Bluetooth connection"
+      }
+    },
+    "select": {
+      "fan_mode": {
+        "name": "Fan mode",
+        "state": {
+          "timer": "Timer",
+          "temperature": "Temperature"
+        }
+      },
+      "fan_style": {
+        "name": "Fan blowing",
+        "state": {
+          "continuous": "Continuous",
+          "breathing": "Breathing"
+        }
+      }
+    },
+    "number": {
+      "fan_duration": {
+        "name": "Fan duration"
+      },
+      "fan_target_temperature": {
+        "name": "Fan target temperature"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Probe sensors",
+        "description": "How many probe sensors to show (1 to 4). Sensors 2 to 4 are experimental: they have not been verified on a real device yet.",
+        "data": {
+          "sensor_count": "Number of probe sensors"
+        }
+      }
+    }
+  },
+  "selector": {
+    "mode": {
+      "options": {
+        "local": "Local (Bluetooth): temperatures and fan, no account",
+        "cloud": "Cloud (Wi-Fi): temperatures only",
+        "hybrid": "Hybrid: cloud temperatures and fan over Bluetooth"
+      }
+    },
+    "unit": {
+      "options": {
+        "C": "Celsius (°C)",
+        "F": "Fahrenheit (°F)"
+      }
+    }
+  }
+}
