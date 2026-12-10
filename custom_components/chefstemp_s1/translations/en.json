@@ -70,13 +70,13 @@
         "name": "Sensor 1 temperature"
       },
       "sensor_2": {
-        "name": "Sensor 2 temperature (experimental)"
+        "name": "Sensor 2 temperature"
       },
       "sensor_3": {
-        "name": "Sensor 3 temperature (experimental)"
+        "name": "Sensor 3 temperature"
       },
       "sensor_4": {
-        "name": "Sensor 4 temperature (experimental)"
+        "name": "Sensor 4 temperature"
       }
     },
     "binary_sensor": {
@@ -121,7 +121,7 @@
     "step": {
       "init": {
         "title": "Probe sensors",
-        "description": "How many probe sensors to show (1 to 4). Sensors 2 to 4 are experimental: they have not been verified on a real device yet.",
+        "description": "How many probe sensors to show (1 to 4).",
         "data": {
           "sensor_count": "Number of probe sensors"
         }

@@ -43,7 +43,7 @@ def _description(key: str, kind: Kind) -> S1SensorDescription:
 
 
 # The "grill" key is the base's own (ambient) probe. Sensor 1 is verified on a real
-# device; sensors 2-4 are experimental (their message codes are a guess, see protocol.py).
+# device; sensors 2-4 use the next message codes (see protocol.py).
 SENSORS: tuple[S1SensorDescription, ...] = (
     _description("grill", Kind.GRILL),
     *(_description(kind.value, kind) for kind in _PROBE_KINDS),

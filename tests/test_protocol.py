@@ -133,11 +133,22 @@ def test_random_input_never_raises() -> None:
         decode_payload(b"\xaa\x55\x57\xa4\x06" + blob)
 
 
-def test_experimental_sensors_2_to_4_decode_like_sensor_1() -> None:
+def test_sensors_2_to_4_decode_like_sensor_1() -> None:
     for cmd, kind in ((0x21, Kind.SENSOR_2), (0x22, Kind.SENSOR_3), (0x23, Kind.SENSOR_4)):
         frame = build_frame(0x57, cmd, bytes.fromhex("0032" "00e6" "3ca9"))
         assert decode_payload(frame) == [Measurement(kind, 23.0)]
         assert decode_payload(build_frame(0x57, cmd, bytes(6))) == [Measurement(kind, None)]
+
+
+def test_sensor_14_byte_frame_decodes_first_reading() -> None:
+    # Real frames seen on cmd 0x21 (len 14); only data[2:4] is understood.
+    for hexdata, expected in (
+        ("0000000064d10000000000000000", None),
+        ("0019012f64d10119011801180118", 30.3),
+        ("0018014a64da0140014001400140", 33.0),
+    ):
+        frame = build_frame(0x57, 0x21, bytes.fromhex(hexdata))
+        assert decode_payload(frame) == [Measurement(Kind.SENSOR_2, expected)]
 
 
 def test_unknown_command_is_ignored() -> None:

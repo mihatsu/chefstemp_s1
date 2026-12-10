@@ -32,8 +32,7 @@ COMMAND_SEQ = 0x53
 
 CMD_BATTERY = 0x10  # value 60 observed, meaning unconfirmed: not decoded
 CMD_SENSOR_1 = 0x20
-# UNVERIFIED GUESS: sensors 2-4 follow sensor 1 in the same layout. Only sensor 1
-# has been seen on a real device so far.
+# Channels 2-4 follow channel 1 (CH2 = 0x21 seen on a real device).
 CMD_SENSOR_2 = 0x21
 CMD_SENSOR_3 = 0x22
 CMD_SENSOR_4 = 0x23
@@ -52,9 +51,9 @@ class Kind(enum.Enum):
 
     GRILL = "grill"
     SENSOR_1 = "sensor_1"
-    SENSOR_2 = "sensor_2"  # experimental, command code is a guess
-    SENSOR_3 = "sensor_3"  # experimental, command code is a guess
-    SENSOR_4 = "sensor_4"  # experimental, command code is a guess
+    SENSOR_2 = "sensor_2"
+    SENSOR_3 = "sensor_3"
+    SENSOR_4 = "sensor_4"
     GRILL_MAX = "grill_max"
     GRILL_MIN = "grill_min"
 
@@ -128,6 +127,9 @@ _SENSOR_COMMANDS: dict[int, Kind] = {
 }
 
 
+_SENSOR_DATA_LENGTHS = (6, 14)
+
+
 def decode_frame(frame: Frame) -> list[Measurement]:
     """Decode one frame. Unknown or malformed commands give an empty list."""
     if frame.marker != _DATA_MARKER:
@@ -136,10 +138,12 @@ def decode_frame(frame: Frame) -> list[Measurement]:
     if frame.cmd == CMD_GRILL and len(data) == 2:
         # Whole degrees Celsius. 0xFF00 is sent right after boot (no reading yet).
         return [Measurement(Kind.GRILL, _celsius(_int16(data), 1.0))]
-    if frame.cmd in _SENSOR_COMMANDS and len(data) == 6:
+    if frame.cmd in _SENSOR_COMMANDS and len(data) in _SENSOR_DATA_LENGTHS:
         # data[0:2] is 0x0032 in every real reading and 0x0000 in the one
         # frame seen with no sensor attached; treat zero as "no reading".
         # data[2:4] is tenths of a degree Celsius. data[4:6] is not understood.
+        # A 14-byte variant (newer probe type in CH2 = cmd 0x21; the older type sends 6 bytes) keeps the same
+        # first four bytes; the other ten bytes are not understood, so ignored.
         if data[0:2] == b"\x00\x00":
             return [Measurement(_SENSOR_COMMANDS[frame.cmd], None)]
         return [Measurement(_SENSOR_COMMANDS[frame.cmd], _celsius(_int16(data[2:4]), 0.1))]

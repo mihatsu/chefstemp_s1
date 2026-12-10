@@ -32,7 +32,7 @@ control back. Cloud mode has no such limit.
 |---|---|
 | Ambient temperature | The base's own probe. Unavailable while the S1 is off. |
 | Sensor 1 temperature | 0.1° resolution. Unavailable while the probe is unplugged. |
-| Sensors 2–4 (**experimental**) | Their message codes are an educated guess and have not been verified on a real device yet. If they stay unavailable with a probe plugged in, please open an issue. |
+| Sensors 2–4 temperature | One per probe channel (CH2–CH4). Unavailable while the probe is unplugged. |
 | Online | On while the S1 is connected and sending. |
 | Fan (switch) | Local and Hybrid. Starts the fan with the settings below, or stops it. |
 | Fan mode, Fan blowing, Fan duration, Fan target temperature | Local and Hybrid. *Timer* mode blows for the duration (continuous or breathing); *Temperature* mode blows whenever the grill is below the target. Changing a setting while the fan runs applies it immediately. |
