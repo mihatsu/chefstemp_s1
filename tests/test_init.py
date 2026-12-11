@@ -9,10 +9,20 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
-from custom_components.chefstemp_s1.const import DOMAIN, FRESH_FOR_SECONDS
+from homeassistant.const import CONF_HOST
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from custom_components.chefstemp_s1.__init__ import _async_merge_duplicate
+from custom_components.chefstemp_s1.const import (
+    CONF_BLE_ADDRESS,
+    DOMAIN,
+    FRESH_FOR_SECONDS,
+    MODE_HYBRID,
+    MODE_LOCAL,
+)
 from custom_components.chefstemp_s1.link import LinkState
 
-from .common import GRILL_21C, MAC, SENSOR_23_0, FakeSession, make_entry, wait_until
+from .common import GRILL_21C, MAC, BLE_ADDRESS, SENSOR_23_0, FakeSession, make_entry, wait_until
 
 
 pytestmark = pytest.mark.usefixtures("ble_env")
@@ -147,3 +157,32 @@ async def test_unload_closes_the_connection(hass: HomeAssistant, fake_session) -
     assert await hass.config_entries.async_unload(entry.entry_id)
     patcher.stop()
     assert session.closed
+
+
+async def test_bluetooth_only_entry_merges_into_the_wifi_entry(hass: HomeAssistant) -> None:
+    wifi = make_entry()  # Cloud mode: has a Wi-Fi side
+    ble = make_entry(mode=MODE_LOCAL)  # Bluetooth only: no host
+    wifi.add_to_hass(hass)
+    ble.add_to_hass(hass)
+    assert CONF_BLE_ADDRESS not in wifi.data
+    assert await _async_merge_duplicate(hass, ble)
+    assert hass.config_entries.async_get_entry(wifi.entry_id).data[CONF_BLE_ADDRESS] == BLE_ADDRESS
+    assert hass.config_entries.async_get_entry(ble.entry_id) is None
+
+
+async def test_merge_skipped_when_the_wifi_entry_knows_another_base(hass: HomeAssistant) -> None:
+    wifi = make_entry(mode=MODE_HYBRID)  # already has a different Bluetooth base
+    wifi.add_to_hass(hass)
+    hass.config_entries.async_update_entry(wifi, data={**wifi.data, CONF_BLE_ADDRESS: "11:22:33:44:55:66"})
+    ble = make_entry(mode=MODE_LOCAL)
+    ble.add_to_hass(hass)
+    assert not await _async_merge_duplicate(hass, ble)
+    assert hass.config_entries.async_get_entry(wifi.entry_id).data[CONF_BLE_ADDRESS] == "11:22:33:44:55:66"
+    assert hass.config_entries.async_get_entry(ble.entry_id) is not None
+
+
+async def test_no_merge_without_a_wifi_entry(hass: HomeAssistant) -> None:
+    ble = make_entry(mode=MODE_LOCAL)
+    ble.add_to_hass(hass)
+    assert not await _async_merge_duplicate(hass, ble)
+    assert hass.config_entries.async_get_entry(ble.entry_id) is not None
