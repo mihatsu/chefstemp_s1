@@ -1,11 +1,12 @@
 # ChefsTemp ProTemp S1 for Home Assistant
 
+> ⚠️ **UNOFFICIAL, COMMUNITY-MADE PROJECT.** This integration is **not
+> supported, endorsed, or approved by ChefsTemp** in any way. No ChefsTemp
+> affiliation, no ChefsTemp support channel. "ChefsTemp" and "ProTemp" are
+> trademarks of their owners. **Use at your own risk.**
+
 Grill and probe temperatures from a **ChefsTemp ProTemp S1** base station, and
 control of its **Breezo fan**, as Home Assistant entities.
-
-> **Not affiliated with, endorsed by or supported by ChefsTemp.** This is an
-> independent, community project. "ChefsTemp" and "ProTemp" are trademarks of
-> their owners. Use at your own risk.
 
 ## Choose how Home Assistant reaches your S1
 
