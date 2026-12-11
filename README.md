@@ -103,7 +103,16 @@ Bluetooth device, and/or the S1's IP address and your ChefsTemp login.
 
 Existing installs from version 0.1 are upgraded automatically to Cloud mode in °C.
 
+**Two discovery popups?** If the S1 appears twice (once asking for the IP, once
+asking for the account name), that is one device found over two paths: Wi-Fi and
+Bluetooth. Set it up **once** — pick the mode you prefer — then ignore or dismiss
+the other popup. Setting it up twice creates two instances of the same grill.
+
 ## Troubleshooting
+
+* *Two instances of my S1:* dismiss the discovery you did not choose; delete the
+  extra one under *Settings → Devices & services → ChefsTemp ProTemp S1 →
+  ⋮ → Delete*, then keep only the instance you set up.
 
 * *Entities are unavailable:* the S1 is off, out of range, or the probe is
   unplugged. This is normal between grills.
