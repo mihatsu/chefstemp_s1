@@ -1,17 +1,32 @@
 {
   "domain": "chefstemp_s1",
   "name": "ChefsTemp ProTemp S1",
-  "codeowners": [],
+  "bluetooth": [
+    {
+      "local_name": "ProTemp S1 Base",
+      "connectable": true
+    }
+  ],
+  "codeowners": [
+    "@mihatsu"
+  ],
   "config_flow": true,
+  "connectivity": [
+    "bluetooth",
+    "cloud"
+  ],
+  "dependencies": [
+    "bluetooth_adapters"
+  ],
   "dhcp": [
     {
       "hostname": "hf-lpt270*"
     }
   ],
-  "documentation": "https://github.com/OWNER/chefstemp_s1",
+  "documentation": "https://github.com/mihatsu/chefstemp_s1",
   "integration_type": "device",
   "iot_class": "cloud_push",
-  "issue_tracker": "https://github.com/OWNER/chefstemp_s1/issues",
+  "issue_tracker": "https://github.com/mihatsu/chefstemp_s1/issues",
   "loggers": [
     "custom_components.chefstemp_s1"
   ],
@@ -19,14 +34,5 @@
     "paho-mqtt>=2.0.0",
     "icmplib>=3.0.3"
   ],
-  "version": "0.2.0",
-  "bluetooth": [
-    {
-      "local_name": "ProTemp S1 Base",
-      "connectable": true
-    }
-  ],
-  "dependencies": [
-    "bluetooth_adapters"
-  ]
+  "version": "0.2.0"
 }
