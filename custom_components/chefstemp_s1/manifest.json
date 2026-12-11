@@ -5,7 +5,9 @@
       "connectable": true
     }
   ],
-  "category": "climate",
+  "categories": [
+    "climate"
+  ],
   "codeowners": [
     "@mihatsu"
   ],
