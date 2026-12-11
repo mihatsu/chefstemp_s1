@@ -34,11 +34,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: S1ConfigEntry) -> bool:
 
 
 async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Version 1 entries were cloud-only and had no unit setting."""
+    """Version 1 entries were cloud-only and had no unit setting.
+
+    Version 2 stored the unit as "C"/"F"; version 3 stores it lowercase.
+    """
     if entry.version == 1:
         hass.config_entries.async_update_entry(
             entry, data={**entry.data, CONF_MODE: MODE_CLOUD, CONF_UNIT: UNIT_C}, version=2
         )
+    if entry.version == 2:
+        data = {**entry.data, CONF_UNIT: str(entry.data.get(CONF_UNIT, UNIT_C)).lower()}
+        hass.config_entries.async_update_entry(entry, data=data, version=3)
     return True
 
 

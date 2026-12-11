@@ -36,7 +36,7 @@ GRILL_21C = bytes.fromhex("aa5557a4067102001588")
 SENSOR_23_0 = bytes.fromhex("aa5557a4062006003200e63ca923")
 
 
-def make_entry(mode: str = MODE_CLOUD, unit: str = "C") -> MockConfigEntry:
+def make_entry(mode: str = MODE_CLOUD, unit: str = "c") -> MockConfigEntry:
     data: dict[str, Any] = {CONF_MODE: mode, CONF_UNIT: unit}
     if mode in (MODE_CLOUD, MODE_HYBRID):
         data |= {CONF_HOST: HOST, CONF_MAC: MAC, CONF_USERNAME: ACCOUNT, CONF_PASSWORD: PASSWORD}

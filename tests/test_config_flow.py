@@ -49,7 +49,7 @@ def bluetooth_discovery(address: str = BLE_ADDRESS) -> BluetoothServiceInfoBleak
     return info
 
 
-async def choose(hass, flow_id, mode: str, unit: str = "C"):
+async def choose(hass, flow_id, mode: str, unit: str = "c"):
     return await hass.config_entries.flow.async_configure(flow_id, {CONF_MODE: mode, CONF_UNIT: unit})
 
 
@@ -64,7 +64,7 @@ async def test_user_flow_offers_all_three_modes_and_both_units(hass: HomeAssista
     mode_options = next(v for k, v in options.items() if k == CONF_MODE).config["options"]
     unit_options = next(v for k, v in options.items() if k == CONF_UNIT).config["options"]
     assert set(mode_options) == {MODE_LOCAL, MODE_CLOUD, MODE_HYBRID}
-    assert set(unit_options) == {"C", "F"}
+    assert set(unit_options) == {"c", "f"}
 
 
 # -- Cloud ----------------------------------------------------------------------------
@@ -73,12 +73,12 @@ async def test_user_flow_offers_all_three_modes_and_both_units(hass: HomeAssista
 async def test_cloud_mode_from_dhcp_discovery(hass: HomeAssistant) -> None:
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_DHCP}, data=DISCOVERY)
     assert result["step_id"] == "mode"
-    result = await choose(hass, result["flow_id"], MODE_CLOUD, "F")
+    result = await choose(hass, result["flow_id"], MODE_CLOUD, "f")
     assert result["step_id"] == "credentials"
     with patch(LOGIN, AsyncMock(return_value=None)) as login, patch(SETUP, return_value=True):
         result = await hass.config_entries.flow.async_configure(result["flow_id"], CREDENTIALS)
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["data"] == {CONF_MODE: MODE_CLOUD, CONF_UNIT: "F", CONF_HOST: HOST, CONF_MAC: MAC, **CREDENTIALS}
+    assert result["data"] == {CONF_MODE: MODE_CLOUD, CONF_UNIT: "f", CONF_HOST: HOST, CONF_MAC: MAC, **CREDENTIALS}
     login.assert_awaited_once_with(MAC, ACCOUNT, PASSWORD)  # exactly one login attempt
 
 
@@ -164,14 +164,14 @@ async def test_same_s1_cannot_be_added_twice(hass: HomeAssistant) -> None:
 async def test_local_mode_needs_no_account(hass: HomeAssistant, ble_env) -> None:
     ble_env.discovered = [ble_info(), ble_info("11:22:33:44:55:66", name="Some other device")]
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
-    result = await choose(hass, result["flow_id"], MODE_LOCAL, "F")
+    result = await choose(hass, result["flow_id"], MODE_LOCAL, "f")
     assert result["step_id"] == "bluetooth_device"
     offered = result["data_schema"].schema[CONF_BLE_ADDRESS].container
     assert list(offered) == [BLE_ADDRESS]  # only the S1, not other Bluetooth devices
     with patch(SETUP, return_value=True), patch(LOGIN, AsyncMock()) as login:
         result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_BLE_ADDRESS: BLE_ADDRESS})
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["data"] == {CONF_MODE: MODE_LOCAL, CONF_UNIT: "F", CONF_BLE_ADDRESS: BLE_ADDRESS}
+    assert result["data"] == {CONF_MODE: MODE_LOCAL, CONF_UNIT: "f", CONF_BLE_ADDRESS: BLE_ADDRESS}
     login.assert_not_called()  # no account, nothing sent to the vendor
 
 
@@ -215,7 +215,7 @@ async def test_hybrid_asks_for_both_the_login_and_the_bluetooth_device(hass: Hom
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"] == {
         CONF_MODE: MODE_HYBRID,
-        CONF_UNIT: "C",
+        CONF_UNIT: "c",
         CONF_HOST: HOST,
         CONF_MAC: MAC,
         CONF_BLE_ADDRESS: BLE_ADDRESS,
@@ -258,8 +258,8 @@ async def test_version_1_entries_become_cloud_mode_in_celsius(hass: HomeAssistan
     old.add_to_hass(hass)
     with patch("custom_components.chefstemp_s1.async_setup_entry", return_value=True):
         await hass.config_entries.async_setup(old.entry_id)
-    assert old.version == 2
-    assert old.data[CONF_MODE] == MODE_CLOUD and old.data[CONF_UNIT] == "C"
+    assert old.version == 3
+    assert old.data[CONF_MODE] == MODE_CLOUD and old.data[CONF_UNIT] == "c"
     assert old.data[CONF_USERNAME] == ACCOUNT  # nothing else touched
 
 
@@ -272,7 +272,7 @@ async def test_local_mode_chosen_after_wifi_discovery(hass: HomeAssistant, ble_e
     with patch(SETUP, return_value=True), patch(LOGIN, AsyncMock()) as login:
         result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_BLE_ADDRESS: BLE_ADDRESS})
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["data"] == {CONF_MODE: MODE_LOCAL, CONF_UNIT: "C", CONF_BLE_ADDRESS: BLE_ADDRESS}
+    assert result["data"] == {CONF_MODE: MODE_LOCAL, CONF_UNIT: "c", CONF_BLE_ADDRESS: BLE_ADDRESS}
     login.assert_not_called()
 
 

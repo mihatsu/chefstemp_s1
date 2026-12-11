@@ -63,7 +63,7 @@ async def _check_login(mac: str, username: str, password: str) -> str | None:
 class ChefsTempS1ConfigFlow(ConfigFlow, domain=DOMAIN):
     """Add an S1: choose Local (Bluetooth), Cloud (Wi-Fi) or Hybrid, and a unit."""
 
-    VERSION = 2
+    VERSION = 3
 
     def __init__(self) -> None:
         self._allowed_modes: tuple[str, ...] = MODES

@@ -29,7 +29,7 @@ def fakes():
         yield
 
 
-async def setup(hass: HomeAssistant, mode: str, *, unit: str = "C", cloud_present: bool = False):
+async def setup(hass: HomeAssistant, mode: str, *, unit: str = "c", cloud_present: bool = False):
     entry = make_entry(mode, unit)
     entry.add_to_hass(hass)
     patcher = patch("custom_components.chefstemp_s1.hub.async_ping", AsyncMock(return_value=cloud_present))
@@ -235,7 +235,7 @@ async def test_settings_start_from_what_the_fan_reports(hass, ble_env) -> None:
 
 
 async def test_fahrenheit_is_used_for_temperatures_and_the_fan_target(hass, ble_env) -> None:
-    entry, patcher = await setup(hass, MODE_LOCAL, unit="F")
+    entry, patcher = await setup(hass, MODE_LOCAL, unit="f")
     try:
         session = await connect(hass, ble_env, entry)
         session.on_payload(GRILL_21C)

@@ -11,6 +11,7 @@ jobs:
   validate-hacs:
     name: HACS
     runs-on: "ubuntu-latest"
+    if: ${{ github.event.repository.visibility == 'public' }}
     steps:
       - name: Checkout
         uses: "actions/checkout@v4"

@@ -16,8 +16,8 @@ MODE_CLOUD = "cloud"  # Wi-Fi / vendor cloud: temperatures only
 MODE_HYBRID = "hybrid"  # cloud temperatures, fan over Bluetooth
 MODES = (MODE_LOCAL, MODE_CLOUD, MODE_HYBRID)
 
-UNIT_C = "C"
-UNIT_F = "F"
+UNIT_C = "c"
+UNIT_F = "f"
 UNITS = (UNIT_C, UNIT_F)
 
 # Bluetooth side of the base. The name is what the base advertises while it is
