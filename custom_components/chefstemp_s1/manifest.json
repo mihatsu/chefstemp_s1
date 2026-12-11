@@ -1,12 +1,11 @@
 {
-  "domain": "chefstemp_s1",
-  "name": "ChefsTemp ProTemp S1",
   "bluetooth": [
     {
       "local_name": "ProTemp S1 Base",
       "connectable": true
     }
   ],
+  "category": "climate",
   "codeowners": [
     "@mihatsu"
   ],
@@ -24,12 +23,14 @@
     }
   ],
   "documentation": "https://github.com/mihatsu/chefstemp_s1",
+  "domain": "chefstemp_s1",
   "integration_type": "device",
   "iot_class": "cloud_push",
   "issue_tracker": "https://github.com/mihatsu/chefstemp_s1/issues",
   "loggers": [
     "custom_components.chefstemp_s1"
   ],
+  "name": "ChefsTemp ProTemp S1",
   "requirements": [
     "paho-mqtt>=2.0.0",
     "icmplib>=3.0.3"
