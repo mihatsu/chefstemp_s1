@@ -176,6 +176,21 @@ async def test_fan_switch_starts_and_stops_with_the_chosen_settings(hass, ble_en
         await teardown(hass, entry, patcher)
 
 
+async def test_fan_duration_entity_shows_minutes_and_sets_seconds(hass, ble_env) -> None:
+    entry, patcher = await setup(hass, MODE_LOCAL)
+    try:
+        duration = eid(hass, "number", "fan_duration", BLE_ID)
+        assert hass.states.get(duration).attributes["unit_of_measurement"] == "min"
+        assert hass.states.get(duration).state == "10"  # hub default 600 s
+        await hass.services.async_call(
+            "number", "set_value", {"entity_id": duration, "value": 5}, blocking=True
+        )
+        assert entry.runtime_data.fan_seconds == 300
+        assert hass.states.get(duration).state == "5"
+    finally:
+        await teardown(hass, entry, patcher)
+
+
 async def test_unconfirmed_command_is_reported_not_assumed(hass, ble_env) -> None:
     entry, patcher = await setup(hass, MODE_LOCAL)
     try:

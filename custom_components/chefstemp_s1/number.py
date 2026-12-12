@@ -17,6 +17,9 @@ from .protocol import FAN_MAX_SECONDS, FAN_MAX_TARGET_C, FAN_MIN_SECONDS, FAN_MI
 # The range offered in the UI: what a grill fan is actually used for.
 _UI_MIN_C, _UI_MAX_C = 100, 350
 
+# The duration slider is shown in minutes; the wire format is seconds.
+_MIN_SECONDS_PER_MINUTE = 60
+
 
 def _c_to_f(c: float) -> float:
     return c * 9 / 5 + 32
@@ -39,9 +42,11 @@ class S1FanDuration(S1Entity, NumberEntity, RestoreEntity):
 
     _attr_translation_key = "fan_duration"
     _attr_device_class = NumberDeviceClass.DURATION
-    _attr_native_unit_of_measurement = UnitOfTime.SECONDS
-    _attr_native_min_value = FAN_MIN_SECONDS
-    _attr_native_max_value = FAN_MAX_SECONDS
+    # Shown in minutes (the useful range of a fan timer); converted to the
+    # seconds the device expects. FAN_MIN/MAX_SECONDS still bound the wire value.
+    _attr_native_unit_of_measurement = UnitOfTime.MINUTES
+    _attr_native_min_value = FAN_MIN_SECONDS / _MIN_SECONDS_PER_MINUTE
+    _attr_native_max_value = round(FAN_MAX_SECONDS / _MIN_SECONDS_PER_MINUTE)
     _attr_native_step = 1
     _attr_mode = NumberMode.BOX
 
@@ -53,16 +58,20 @@ class S1FanDuration(S1Entity, NumberEntity, RestoreEntity):
         last = await self.async_get_last_state()
         if last is not None:
             try:
-                self._hub.fan_seconds = min(FAN_MAX_SECONDS, max(FAN_MIN_SECONDS, int(float(last.state))))
+                # States restored from before the minutes switch may hold seconds;
+                # clamping to the wire range keeps both readings safe.
+                seconds = float(last.state) * _MIN_SECONDS_PER_MINUTE
+                self._hub.fan_seconds = min(FAN_MAX_SECONDS, max(FAN_MIN_SECONDS, int(seconds)))
             except ValueError:
                 pass
 
     @property
     def native_value(self) -> float:
-        return self._hub.fan_seconds
+        return round(self._hub.fan_seconds / _MIN_SECONDS_PER_MINUTE)
 
     async def async_set_native_value(self, value: float) -> None:
-        self._hub.fan_seconds = int(value)
+        seconds = value * _MIN_SECONDS_PER_MINUTE
+        self._hub.fan_seconds = min(FAN_MAX_SECONDS, max(FAN_MIN_SECONDS, int(seconds)))
         self.async_write_ha_state()
         await self._hub.async_fan_settings_changed()
 
