@@ -115,6 +115,19 @@ def _celsius(raw: int, scale: float) -> float | None:
     return round(value, 1)
 
 
+def _f_to_c(raw_f: int) -> float | None:
+    """Convert a whole-degrees-Fahrenheit reading to Celsius, same plausibility window.
+
+    shortcut: the base sends 0x71/0x70 in the phone app's unit, seen as whole
+    degrees Fahrenheit; if a device ever sends Celsius here, this needs a unit
+    switch instead of a fixed conversion.
+    """
+    value = (raw_f - 32) * 5 / 9
+    if not MIN_VALID_C <= value <= MAX_VALID_C:
+        return None
+    return round(value, 1)
+
+
 def _int16(data: bytes) -> int:
     return int.from_bytes(data, "big", signed=True)
 
@@ -136,8 +149,8 @@ def decode_frame(frame: Frame) -> list[Measurement]:
         return []
     data = frame.data
     if frame.cmd == CMD_GRILL and len(data) == 2:
-        # Whole degrees Celsius. 0xFF00 is sent right after boot (no reading yet).
-        return [Measurement(Kind.GRILL, _celsius(_int16(data), 1.0))]
+        # Whole degrees Fahrenheit. 0xFF00 is sent right after boot (no reading yet).
+        return [Measurement(Kind.GRILL, _f_to_c(_int16(data)))]
     if frame.cmd in _SENSOR_COMMANDS and len(data) in _SENSOR_DATA_LENGTHS:
         # data[0:2] is 0x0032 in every real reading and 0x0000 in the one
         # frame seen with no sensor attached; treat zero as "no reading".
@@ -149,8 +162,8 @@ def decode_frame(frame: Frame) -> list[Measurement]:
         return [Measurement(_SENSOR_COMMANDS[frame.cmd], _celsius(_int16(data[2:4]), 0.1))]
     if frame.cmd == CMD_GRILL_MINMAX and len(data) == 4:
         return [
-            Measurement(Kind.GRILL_MAX, _celsius(_int16(data[0:2]), 1.0)),
-            Measurement(Kind.GRILL_MIN, _celsius(_int16(data[2:4]), 1.0)),
+            Measurement(Kind.GRILL_MAX, _f_to_c(_int16(data[0:2]))),
+            Measurement(Kind.GRILL_MIN, _f_to_c(_int16(data[2:4]))),
         ]
     return []
 

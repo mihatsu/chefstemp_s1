@@ -22,7 +22,7 @@ from custom_components.chefstemp_s1.const import (
 )
 from custom_components.chefstemp_s1.link import LinkState
 
-from .common import GRILL_21C, MAC, BLE_ADDRESS, SENSOR_23_0, FakeSession, make_entry, wait_until
+from .common import GRILL_70F, MAC, BLE_ADDRESS, SENSOR_23_0, FakeSession, make_entry, wait_until
 
 
 pytestmark = pytest.mark.usefixtures("ble_env")
@@ -73,12 +73,12 @@ async def test_connects_with_own_topic_and_publishes_readings(hass: HomeAssistan
         assert session.topic == MAC  # only its own device topic
         assert session.username == "HA_example"
 
-        session.on_payload(GRILL_21C + SENSOR_23_0)
+        session.on_payload(GRILL_70F + SENSOR_23_0)
         await hass.async_block_till_done()
 
         grill = hass.states.get(entity_id(hass, "sensor", "grill"))
         sensor = hass.states.get(entity_id(hass, "sensor", "sensor_1"))
-        assert grill.state == "21.0" and grill.attributes["unit_of_measurement"] == "°C"
+        assert grill.state == "21.1" and grill.attributes["unit_of_measurement"] == "°C"
         assert sensor.state == "23.0"
         assert hass.states.get(entity_id(hass, "binary_sensor", "online")).state == "on"
     finally:
@@ -90,9 +90,9 @@ async def test_unplugged_sensor_stays_unavailable_while_grill_works(hass: HomeAs
     entry, patcher = await setup(hass, present=True)
     try:
         await wait_until(lambda: entry.runtime_data.cloud_link.state is LinkState.ONLINE)
-        fake_session.instances[0].on_payload(GRILL_21C)  # no 0x20 frame: sensor 1 is not plugged in
+        fake_session.instances[0].on_payload(GRILL_70F)  # no 0x20 frame: sensor 1 is not plugged in
         await hass.async_block_till_done()
-        assert hass.states.get(entity_id(hass, "sensor", "grill")).state == "21.0"
+        assert hass.states.get(entity_id(hass, "sensor", "grill")).state == "21.1"
         assert hass.states.get(entity_id(hass, "sensor", "sensor_1")).state == "unavailable"
     finally:
         await hass.config_entries.async_unload(entry.entry_id)
@@ -108,7 +108,7 @@ async def test_duplicate_deliveries_are_ignored(hass: HomeAssistant, fake_sessio
         original = hub._notify
         hub._notify = lambda: (writes.append(1), original())[1]
         for _ in range(2):  # the broker delivers every message twice
-            fake_session.instances[0].on_payload(GRILL_21C)
+            fake_session.instances[0].on_payload(GRILL_70F)
         await hass.async_block_till_done()
         assert len(writes) == 1
     finally:
@@ -121,7 +121,7 @@ async def test_readings_expire_when_the_base_goes_quiet(hass: HomeAssistant, fak
     try:
         await wait_until(lambda: entry.runtime_data.cloud_link.state is LinkState.ONLINE)
         hub = entry.runtime_data
-        fake_session.instances[0].on_payload(GRILL_21C)
+        fake_session.instances[0].on_payload(GRILL_70F)
         await hass.async_block_till_done()
         assert hub.is_fresh(__import__("custom_components.chefstemp_s1.protocol", fromlist=["Kind"]).Kind.GRILL)
 

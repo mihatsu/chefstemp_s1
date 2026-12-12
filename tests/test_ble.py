@@ -13,7 +13,7 @@ from custom_components.chefstemp_s1.const import DOMAIN, MODE_CLOUD, MODE_HYBRID
 from custom_components.chefstemp_s1.link import LinkState
 from custom_components.chefstemp_s1.protocol import FanMode, FanStrength, build_fan_command
 
-from .common import BLE_ID, GRILL_21C, MAC, SENSOR_23_0, FakeBleSession, FakeSession, make_entry, wait_until
+from .common import BLE_ID, GRILL_70F, MAC, SENSOR_23_0, FakeBleSession, FakeSession, make_entry, wait_until
 
 pytestmark = pytest.mark.usefixtures("ble_env")
 
@@ -75,9 +75,9 @@ async def test_local_mode_uses_no_account_and_no_cloud(hass, ble_env) -> None:
     entry, patcher = await setup(hass, MODE_LOCAL, cloud_present=True)
     try:
         session = await connect(hass, ble_env, entry)
-        session.on_payload(GRILL_21C + SENSOR_23_0)
+        session.on_payload(GRILL_70F + SENSOR_23_0)
         await hass.async_block_till_done()
-        assert hass.states.get(eid(hass, "sensor", "grill", BLE_ID)).state == "21.0"
+        assert hass.states.get(eid(hass, "sensor", "grill", BLE_ID)).state == "21.1"
         assert entry.runtime_data.cloud_link is None
         assert FakeSession.instances == []
     finally:
@@ -89,9 +89,9 @@ async def test_hybrid_uses_both_links(hass, ble_env) -> None:
     try:
         await wait_until(lambda: entry.runtime_data.cloud_link.state is LinkState.ONLINE)
         await connect(hass, ble_env, entry)
-        FakeSession.instances[0].on_payload(GRILL_21C)  # temperatures keep flowing from the cloud
+        FakeSession.instances[0].on_payload(GRILL_70F)  # temperatures keep flowing from the cloud
         await hass.async_block_till_done()
-        assert hass.states.get(eid(hass, "sensor", "grill", MAC)).state == "21.0"
+        assert hass.states.get(eid(hass, "sensor", "grill", MAC)).state == "21.1"
     finally:
         await teardown(hass, entry, patcher)
 
@@ -147,7 +147,7 @@ async def test_nothing_is_ever_written_without_a_user_action(hass, ble_env) -> N
     entry, patcher = await setup(hass, MODE_LOCAL)
     try:
         session = await connect(hass, ble_env, entry)
-        session.on_payload(GRILL_21C + SENSOR_23_0)
+        session.on_payload(GRILL_70F + SENSOR_23_0)
         await hass.async_block_till_done()
         await hass.async_block_till_done()
         assert session.writes == []
@@ -253,10 +253,11 @@ async def test_fahrenheit_is_used_for_temperatures_and_the_fan_target(hass, ble_
     entry, patcher = await setup(hass, MODE_LOCAL, unit="f")
     try:
         session = await connect(hass, ble_env, entry)
-        session.on_payload(GRILL_21C)
+        session.on_payload(GRILL_70F)
         await hass.async_block_till_done()
         grill = hass.states.get(eid(hass, "sensor", "grill", BLE_ID))
-        assert grill.attributes["unit_of_measurement"] == "°F" and grill.state == "69.8"
+        # 21.1 C from the wire (70 F); the °F display keeps the conversion's decimals.
+        assert grill.attributes["unit_of_measurement"] == "°F" and grill.state == "69.98"
 
         target = eid(hass, "number", "fan_target_temperature", BLE_ID)
         await hass.services.async_call("number", "set_value", {"entity_id": target, "value": 375}, blocking=True)

@@ -19,9 +19,10 @@ from custom_components.chefstemp_s1.protocol import (  # noqa: E402
     iter_frames,
 )
 
-# Real frames captured from a base station.
-GRILL_21C = bytes.fromhex("aa5557a4067102001588")
-GRILL_MINMAX = bytes.fromhex("aa5557a4067004002a0014b2")  # max 42, min 20
+# Real frames captured from a base station. 0x71/0x70 carry whole degrees
+# Fahrenheit (the base follows the phone app's unit); 0x20 probes stay 0.1 deg C.
+GRILL_70F = bytes.fromhex("aa5557a40671020046b9")  # 70 deg F = 21.1 deg C
+GRILL_MINMAX = bytes.fromhex("aa5557a4067004002a0014b2")  # max 42 F = 5.6 C, min 20 F = -6.7 C
 SENSOR_23_0 = bytes.fromhex("aa5557a4062006003200e63ca923")
 SENSOR_36_3 = bytes.fromhex("aa5557a40620060032016b3ca3a3")
 SENSOR_40_0 = bytes.fromhex("aa5557a4062006003201903caacf")
@@ -37,18 +38,18 @@ def build_frame(seq: int, cmd: int, data: bytes) -> bytes:
 
 
 def test_checksum_matches_real_frames() -> None:
-    for frame in (GRILL_21C, GRILL_MINMAX, SENSOR_23_0, SENSOR_36_3, STATUS_FRAME, BATTERYISH):
+    for frame in (GRILL_70F, GRILL_MINMAX, SENSOR_23_0, SENSOR_36_3, STATUS_FRAME, BATTERYISH):
         assert checksum(frame[2:-1]) == frame[-1]
 
 
-def test_grill_temperature() -> None:
-    assert decode_payload(GRILL_21C) == [Measurement(Kind.GRILL, 21.0)]
+def test_grill_temperature_is_fahrenheit_on_the_wire() -> None:
+    assert decode_payload(GRILL_70F) == [Measurement(Kind.GRILL, 21.1)]
 
 
-def test_grill_min_max() -> None:
+def test_grill_min_max_are_fahrenheit_on_the_wire() -> None:
     assert decode_payload(GRILL_MINMAX) == [
-        Measurement(Kind.GRILL_MAX, 42.0),
-        Measurement(Kind.GRILL_MIN, 20.0),
+        Measurement(Kind.GRILL_MAX, 5.6),
+        Measurement(Kind.GRILL_MIN, -6.7),
     ]
 
 
@@ -68,12 +69,12 @@ def test_grill_boot_placeholder_is_no_reading() -> None:
 
 
 def test_negative_temperature() -> None:
-    payload = build_frame(0x57, 0x71, (-18).to_bytes(2, "big", signed=True))
-    assert decode_payload(payload) == [Measurement(Kind.GRILL, -18.0)]
+    payload = build_frame(0x57, 0x71, (-40).to_bytes(2, "big", signed=True))  # -40 deg F = -40 deg C
+    assert decode_payload(payload) == [Measurement(Kind.GRILL, -40.0)]
 
 
 def test_out_of_range_is_no_reading() -> None:
-    payload = build_frame(0x57, 0x71, (900).to_bytes(2, "big", signed=True))
+    payload = build_frame(0x57, 0x71, (1000).to_bytes(2, "big", signed=True))  # 1000 F = 538 C
     assert decode_payload(payload) == [Measurement(Kind.GRILL, None)]
 
 
@@ -84,13 +85,13 @@ def test_several_frames_in_one_message() -> None:
 
 
 def test_leading_ascii_prefix_is_ignored() -> None:
-    payload = b"AAAAAAAAAAAA" + GRILL_21C  # shared-topic style prefix
-    assert decode_payload(payload) == [Measurement(Kind.GRILL, 21.0)]
+    payload = b"AAAAAAAAAAAA" + GRILL_70F  # shared-topic style prefix
+    assert decode_payload(payload) == [Measurement(Kind.GRILL, 21.1)]
 
 
 def test_other_frame_shapes_are_skipped() -> None:
     assert decode_payload(OTHER_SHAPE) == []
-    assert decode_payload(OTHER_SHAPE + GRILL_21C) == [Measurement(Kind.GRILL, 21.0)]
+    assert decode_payload(OTHER_SHAPE + GRILL_70F) == [Measurement(Kind.GRILL, 21.1)]
 
 
 def test_unknown_commands_are_ignored() -> None:
@@ -99,20 +100,20 @@ def test_unknown_commands_are_ignored() -> None:
 
 
 def test_bad_checksum_is_rejected() -> None:
-    corrupted = bytearray(GRILL_21C)
+    corrupted = bytearray(GRILL_70F)
     corrupted[-1] ^= 0x01
     assert decode_payload(bytes(corrupted)) == []
 
 
 def test_corrupt_frame_does_not_hide_the_next_one() -> None:
-    corrupted = bytearray(GRILL_21C)
+    corrupted = bytearray(GRILL_70F)
     corrupted[7] ^= 0xFF
     assert decode_payload(bytes(corrupted) + SENSOR_23_0) == [Measurement(Kind.SENSOR_1, 23.0)]
 
 
 def test_truncated_frames_are_rejected() -> None:
-    for cut in range(1, len(GRILL_21C)):
-        assert decode_payload(GRILL_21C[:cut]) == []
+    for cut in range(1, len(GRILL_70F)):
+        assert decode_payload(GRILL_70F[:cut]) == []
 
 
 def test_wrong_data_length_for_command_is_ignored() -> None:
@@ -121,7 +122,7 @@ def test_wrong_data_length_for_command_is_ignored() -> None:
 
 
 def test_frame_fields() -> None:
-    assert list(iter_frames(GRILL_21C)) == [Frame(seq=0x57, cmd=0x71, data=b"\x00\x15")]
+    assert list(iter_frames(GRILL_70F)) == [Frame(seq=0x57, cmd=0x71, data=b"\x00\x46")]
 
 
 def test_random_input_never_raises() -> None:

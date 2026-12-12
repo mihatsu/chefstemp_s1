@@ -32,7 +32,7 @@ PASSWORD = "not-a-real-password"
 BLE_ADDRESS = "AA:BB:CC:DD:EE:FF"
 BLE_ID = normalize_ble_address(BLE_ADDRESS)  # what entities are keyed on in Local mode
 
-GRILL_21C = bytes.fromhex("aa5557a4067102001588")
+GRILL_70F = bytes.fromhex("aa5557a40671020046b9")  # 70 F on the wire = 21.1 C
 SENSOR_23_0 = bytes.fromhex("aa5557a4062006003200e63ca923")
 
 
